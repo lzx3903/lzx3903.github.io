@@ -70,10 +70,10 @@ jobs:
             }
             const messages = [];
             if(discussionId){
-              const data = await graphql('query($id:ID!){node(id:$id){... on Discussion{comments(last:50){nodes{id bodyText createdAt}}}}}',{id:discussionId});
+              const data = await graphql('query($id:ID!){node(id:$id){... on Discussion{comments(last:50){nodes{id bodyText createdAt author{login}}}}}}',{id:discussionId});
               for(const item of data.node.comments.nodes){
                 const text = String(item.bodyText||'').replace(/\s+/g,' ').trim();
-                if(text) messages.push({id:item.id,text:Array.from(text).slice(0,100).join('')});
+                if(text) messages.push({id:item.id,author:item.author?.login||"",text:Array.from(text).slice(0,100).join('')});
               }
             }
             const encoded = Buffer.from(JSON.stringify({version:1,messages})+'\n','utf8');
