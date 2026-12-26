@@ -1,12 +1,29 @@
-<!DOCTYPE html>
-<html lang="zh-CN">
+<!doctype html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>我的个人网站</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="A minimal personal homepage.">
+<title>Your Name · Personal Website</title>
+<style>
+:root{--paper:#f8faf8;--white:#fff;--ink:#22332f;--sub:#64756e;--line:#dce6df;--accent:#427a69;--soft:#e6f0eb;--width:1000px}
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:88px}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.7 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}a:focus-visible{outline:2px solid var(--accent);outline-offset:5px}.wrap{width:min(var(--width),calc(100% - 64px));margin:auto}.top{position:sticky;top:0;z-index:2;background:var(--paper);border-bottom:1px solid var(--line)}.nav{height:76px;display:flex;align-items:center;justify-content:space-between;gap:24px}.brand{font-weight:700;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}.symbol{width:28px;height:28px;display:grid;place-items:center;background:var(--soft);color:var(--accent);border-radius:8px;font-size:12px;letter-spacing:.03em}.links{display:flex;align-items:center;gap:28px;font-size:14px;color:var(--sub)}.links a:hover,.links a:focus-visible{color:var(--accent)}
+main{padding:76px 0 80px}.hero{display:grid;grid-template-columns:1.7fr 1fr;gap:70px;align-items:center;padding:18px 0 64px;border-bottom:1px solid var(--line)}.eyebrow{display:flex;gap:9px;align-items:center;color:var(--accent);font-size:11px;text-transform:uppercase;letter-spacing:.16em;font-weight:700}.dot{background:var(--accent);width:7px;height:7px;border-radius:50%}h1{font-size:clamp(48px,7vw,82px);letter-spacing:-.075em;line-height:1.04;font-weight:620;margin:22px 0 18px}p{margin:0;color:var(--sub)}.intro{font-size:19px;max-width:440px}.tags{display:flex;flex-wrap:wrap;gap:10px;margin-top:28px}.tag{font-size:13px;padding:5px 12px;background:var(--soft);border:1px solid #dce9e1;border-radius:5px;color:var(--accent)}.portrait{aspect-ratio:1.15;display:grid;place-items:center;background:#e5eee8;border-radius:12px;overflow:hidden;position:relative}.portrait::before,.portrait::after{content:"";position:absolute;border:1px solid #b7cfc2;border-radius:50%;width:76%;aspect-ratio:1;right:-16%;top:-22%}.portrait::after{width:84%;left:-34%;top:50%}.placeholder{width:88px;height:88px;border:1px solid #adc9b9;border-radius:50%;display:grid;place-items:center;letter-spacing:.12em;color:var(--accent);font-size:12px;font-weight:650}.portrait-label{font-size:11px;letter-spacing:.12em;position:absolute;bottom:18px;color:var(--sub);text-transform:uppercase}
+.section{display:grid;grid-template-columns:180px 1fr;gap:34px;padding:35px 0;border-bottom:1px solid var(--line)}.label{display:flex;align-items:baseline;gap:9px}h2{font-size:17px;line-height:1.4;font-weight:650;letter-spacing:-.025em;margin:0}.num{font-size:11px;color:var(--accent);font-weight:650;font-variant-numeric:tabular-nums}.section p{max-width:620px}.work{display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line);border-radius:8px;padding:18px 20px;background:var(--white)}.work strong{display:block;font-size:15px;font-weight:620}.work small{display:block;color:var(--sub);font-size:13px;margin-top:2px}.arrow{color:var(--accent);font-size:22px}.contact{display:flex;flex-wrap:wrap;gap:20px;align-items:center}.contact span{color:var(--sub);font-size:14px}.footer{border-top:1px solid var(--line);padding:24px 0;color:var(--sub);font-size:12px}.foot{display:flex;justify-content:space-between;gap:12px}
+@media(max-width:700px){.wrap{width:calc(100% - 36px)}.nav{height:63px;gap:12px}.links{gap:14px;font-size:12px}.brand{font-size:14px}.symbol{width:23px;height:23px}.hero{grid-template-columns:1fr;gap:32px;padding:8px 0 36px}.portrait{max-width:360px;width:100%;aspect-ratio:1.6}.section{grid-template-columns:1fr;gap:12px;padding:27px 0}main{padding:44px 0 45px}.intro{font-size:17px}.foot{font-size:11px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
 </head>
-<body>
-    <h1>你好，世界！</h1>
-    <p>欢迎来到我的第一个个人网站。这里是使用 GitHub Pages 搭建的。</p>
+<body id="top">
+<header class="top"><div class="nav wrap"><a class="brand" href="#top"><span class="symbol">YN</span>Your Name</a><nav class="links" aria-label="Main navigation"><a href="#about">About</a><a href="#work">Work</a><a href="#contact">Contact</a></nav></div></header>
+<main class="wrap">
+<!-- Replace the name, brief description and portrait here. -->
+<section class="hero" aria-label="Introduction"><div><div class="eyebrow"><span class="dot"></span>Personal homepage</div><h1>Your Name<span style="color:var(--accent)">.</span></h1><p class="intro">A short introduction goes here.</p><div class="tags"><span class="tag">Research interest</span><span class="tag">Personal interest</span></div></div><div class="portrait" aria-label="Portrait placeholder"><div class="placeholder">PHOTO</div><div class="portrait-label">Portrait placeholder</div></div></section>
+<section class="section" id="about"><div class="label"><span class="num">01</span><h2>About</h2></div><p>Write a short bio, academic background or current interests here.</p></section>
+<section class="section" id="work"><div class="label"><span class="num">02</span><h2>Selected work</h2></div><div class="work"><div><strong>Project title</strong><small>A short description of your work.</small></div><span class="arrow" aria-hidden="true">↗</span></div></section>
+<section class="section" id="contact"><div class="label"><span class="num">03</span><h2>Contact</h2></div><div class="contact"><span>Email</span><span>GitHub</span><span>Scholar</span></div></section>
+</main>
+<footer class="footer"><div class="wrap foot"><span>© Your Name</span><a href="#top">Back to top ↑</a></div></footer>
 </body>
 </html>
