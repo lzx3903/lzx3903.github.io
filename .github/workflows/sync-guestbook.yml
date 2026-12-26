@@ -1,0 +1,96 @@
+name: Sync guestbook danmaku
+on:
+  workflow_dispatch:
+  discussion_comment:
+    types: [created, edited, deleted]
+  discussion:
+    types: [created, edited, deleted]
+  push:
+    branches: [main]
+    paths: ['.github/workflows/sync-guestbook.yml']
+  schedule:
+    - cron: '17 * * * *'
+permissions:
+  contents: write
+  discussions: read
+concurrency:
+  group: sync-guestbook-danmaku
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      REPO: lzx3903/lzx3903.github.io
+      CATEGORY: DIC_kwDOWiKfK84DOZlW
+      TERM: Guestbook
+    steps:
+      - name: Sync public guestbook comments to danmaku.json
+        shell: bash
+        run: |
+          node <<'NODE'
+          const token = process.env.GH_TOKEN;
+          const repo = process.env.REPO;
+          const [owner, name] = repo.split('/');
+          const category = process.env.CATEGORY;
+          const term = process.env.TERM;
+          async function api(url, body, method) {
+            const res = await fetch(url, {
+              method: method || (body ? 'POST' : 'GET'),
+              headers: {
+                Authorization: 'Bearer ' + token,
+                Accept: 'application/vnd.github+json',
+                'Content-Type': 'application/json',
+                'User-Agent': 'guestbook-danmaku-sync'
+              },
+              ...(body ? {body:JSON.stringify(body)} : {})
+            });
+            if (!res.ok) {
+              const error = new Error('GitHub API HTTP ' + res.status);
+              error.status = res.status;
+              throw error;
+            }
+            return res.json();
+          }
+          async function graphql(query, variables) {
+            const result = await api('https://api.github.com/graphql',{query,variables});
+            if (result.errors) throw new Error('GitHub GraphQL: ' + result.errors.map(x=>x.message).join('; '));
+            return result.data;
+          }
+          async function sync() {
+            const listing = 'query($owner:String!,$name:String!,$category:ID!,$cursor:String){repository(owner:$owner,name:$name){discussions(first:30,after:$cursor,categoryId:$category,orderBy:{field:UPDATED_AT,direction:DESC}){nodes{id title} pageInfo{hasNextPage endCursor}}}}';
+            let cursor = null, discussionId = null;
+            for(let page=0;page<10;page++){
+              const data = await graphql(listing,{owner,name,category,cursor});
+              const conn = data.repository.discussions;
+              discussionId = conn.nodes.find(x=>x.title===term)?.id || null;
+              if(discussionId || !conn.pageInfo.hasNextPage) break;
+              cursor = conn.pageInfo.endCursor;
+            }
+            const messages = [];
+            if(discussionId){
+              const data = await graphql('query($id:ID!){node(id:$id){... on Discussion{comments(last:50){nodes{id bodyText createdAt}}}}}',{id:discussionId});
+              for(const item of data.node.comments.nodes){
+                const text = String(item.bodyText||'').replace(/\s+/g,' ').trim();
+                if(text) messages.push({id:item.id,text:Array.from(text).slice(0,100).join('')});
+              }
+            }
+            const encoded = Buffer.from(JSON.stringify({version:1,messages})+'\n','utf8');
+            const url = 'https://api.github.com/repos/'+repo+'/contents/danmaku.json';
+            let sha;
+            try{
+              const old = await api(url+'?ref=main');
+              if(Buffer.from(old.content,'base64').equals(encoded)){
+                console.log('No changes; '+messages.length+' messages.');
+                return;
+              }
+              sha=old.sha;
+            }catch(e){if(e.status!==404)throw e;}
+            const payload={message:'Update public guestbook danmaku feed',branch:'main',content:encoded.toString('base64')};
+            if(sha)payload.sha=sha;
+            await api(url,payload,'PUT');
+            console.log('Updated '+messages.length+' public messages.');
+          }
+          sync().catch(error=>{console.error(error.message);process.exitCode=1});
+          NODE
